@@ -10,6 +10,15 @@ on:
         description: "Optional GitHub Release tag (e.g. v1.0.0) to download binaries and run live E2E tests"
         required: false
         default: ""
+      include_macos:
+        description: "Also run macOS arm64 live E2E (may wait in GitHub hosted macOS queue)"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -19,7 +28,7 @@ jobs:
     name: Open-Source Hygiene & Leak Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Scan repository for forbidden internal strings or private keys
         shell: bash
         run: |
@@ -59,9 +68,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Compile C99 & C++17 syntax check (Unix)
         if: runner.os != 'Windows'
         shell: bash
@@ -89,8 +98,8 @@ jobs:
     name: Python 3 SDK Packaging & Syntax Check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Compile & install Python SDK package
@@ -109,8 +118,8 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
       - name: Build solution (net8.0 & netstandard2.0)
@@ -128,21 +137,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
-      - name: Download release binary & run live E2E (Unix)
-        if: runner.os != 'Windows'
+      - name: Download release binary & run 4-language live E2E (Linux)
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
           ./scripts/download_native.sh "${{ inputs.release_tag }}"
+          cc -std=c99 -Wall -Wextra -Werror -Iabi/include abi/examples/basic_equipment.c -Lnative -lsecsdriver -Wl,-rpath,"$(pwd)/native" -o /tmp/c_basic_equipment
+          /tmp/c_basic_equipment examples/equipment_model.yaml trial/license.lcl2
+          c++ -std=c++17 -Wall -Wextra -Werror -Iabi/include -Icpp/include cpp/tests/test_cpp_public.cpp -Lnative -lsecsdriver -Wl,-rpath,"$(pwd)/native" -o /tmp/test_cpp_public
+          /tmp/test_cpp_public examples/equipment_model.yaml trial/license.lcl2
           PYTHONPATH=python python3 python/tests/test_python_public.py
           dotnet test csharp/tests/Gongmai.SecsDriver.Tests/Gongmai.SecsDriver.Tests.csproj -c Release --verbosity normal
       - name: Download release binary & run Windows turnkey acceptance
@@ -155,3 +168,24 @@ jobs:
           New-Item -ItemType Directory -Force -Path native\windows-amd64 | Out-Null
           Expand-Archive -Path win-x64.zip -DestinationPath native\windows-amd64 -Force
           powershell -ExecutionPolicy Bypass -File scripts\verify_windows.ps1 -Arch x64 -DistDir native -RequireAll
+
+  live-release-verify-macos:
+    name: Live Release Binary E2E (macos-latest, optional)
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != '' && inputs.include_macos
+    needs: [leak-guard]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "8.0.x"
+      - name: Download release binary & run live E2E (macOS)
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./scripts/download_native.sh "${{ inputs.release_tag }}"
+          PYTHONPATH=python python3 python/tests/test_python_public.py
+          dotnet test csharp/tests/Gongmai.SecsDriver.Tests/Gongmai.SecsDriver.Tests.csproj -c Release --verbosity normal
