@@ -232,7 +232,7 @@ function Resolve-PythonForBitness {
         $cmd = Get-Command $cand.Exe -ErrorAction SilentlyContinue
         if (-not $cmd) { continue }
         try {
-            $probeArgs = @($cand.Args) + @("-c", "import struct,sys; print(f'{struct.calcsize(\"P\")*8}|{sys.executable}|{sys.version.split()[0]}')")
+            $probeArgs = @($cand.Args) + @("-c", 'import struct,sys; print("{}|{}|{}".format(struct.calcsize("P")*8, sys.executable, sys.version.split()[0]))')
             $out = & $cmd.Source @probeArgs 2>$null
             if ($LASTEXITCODE -eq 0 -and $out) {
                 $parts = ($out | Select-Object -First 1).Trim().Split("|")

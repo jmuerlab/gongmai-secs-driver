@@ -42,13 +42,22 @@ namespace Gongmai.SecsDriver
 
             string[] candidates = GetPlatformLibraryCandidates();
             string baseDir = AppContext.BaseDirectory ?? Directory.GetCurrentDirectory();
-            string[] searchDirs = new[]
+            string cwd = Directory.GetCurrentDirectory();
+            var searchDirs = new System.Collections.Generic.List<string>
             {
                 baseDir,
                 Path.Combine(baseDir, "runtimes", GetRid(), "native"),
-                Directory.GetCurrentDirectory(),
-                Path.Combine(Directory.GetCurrentDirectory(), "dist")
+                cwd,
+                Path.Combine(cwd, "native"),
+                Path.Combine(cwd, "dist")
             };
+            string walk = baseDir;
+            for (int depth = 0; depth < 8 && !string.IsNullOrEmpty(walk); depth++)
+            {
+                searchDirs.Add(Path.Combine(walk, "native"));
+                searchDirs.Add(Path.Combine(walk, "dist"));
+                walk = Path.GetDirectoryName(walk);
+            }
 
             foreach (string dir in searchDirs)
             {
