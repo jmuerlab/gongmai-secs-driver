@@ -1,0 +1,157 @@
+name: Public SDK CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Optional GitHub Release tag (e.g. v1.0.0) to download binaries and run live E2E tests"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  leak-guard:
+    name: Open-Source Hygiene & Leak Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan repository for forbidden internal strings or private keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          HITS=$(git grep -n -i -E "git\.jmuer\.cn|fuxi\.jmuer\.cn|LCP2\.YM3je|GONGMAI_SECS_TEST_LCP2|BEGIN (RSA|EC|OPENSSH) PRIVATE KEY|AppKey|bilibili" -- . ':!.github/workflows/ci.yml' || true)
+          if [ -n "$HITS" ]; then
+            echo "ERROR: Forbidden internal or sensitive patterns detected:"
+            echo "$HITS"
+            exit 1
+          fi
+          echo "Leak scan passed (0 hits)."
+
+      - name: Verify C ABI v1 66-symbol parity across C header, C++, Python, and C#
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re, sys
+
+          header = open("abi/include/secs_driver.h", encoding="utf-8").read()
+          expected = sorted(set(re.findall(r"^\s*SECS_API\b[^;\n]*?\b(secs_[a-z0-9_]+)\s*\(", header, re.M)))
+          assert len(expected) == 66, f"Expected 66 SECS_API symbols, got {len(expected)}"
+
+          cpp = open("cpp/include/secs_driver.hpp", encoding="utf-8").read()
+          py = open("python/secsdriver/_native.py", encoding="utf-8").read()
+          cs = open("csharp/src/Gongmai.SecsDriver/NativeMethods.cs", encoding="utf-8").read()
+
+          for label, content in [("C++17", cpp), ("Python 3", py), ("C#", cs)]:
+              missing = [s for s in expected if s not in content]
+              if missing:
+                  sys.exit(f"ERROR: {label} SDK missing symbols: {missing}")
+              print(f"[OK] {label} SDK references all {len(expected)}/{len(expected)} C ABI v1 symbols.")
+          PY
+
+  c-cpp-compile:
+    name: C99 & C++17 Header Compile (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile C99 & C++17 syntax check (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cc -std=c99 -Wall -Wextra -Werror -Iabi/include -fsyntax-only abi/examples/basic_equipment.c
+          c++ -std=c++17 -Wall -Wextra -Werror -Iabi/include -Icpp/include -fsyntax-only cpp/examples/basic_equipment.cpp
+          c++ -std=c++17 -Wall -Wextra -Werror -Iabi/include -Icpp/include -fsyntax-only cpp/tests/test_cpp_public.cpp
+          echo "C99 & C++17 compile checks passed."
+
+      - name: Compile C99 & C++17 syntax check (Windows MSVC)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Run MSVC /W4 /WX syntax check
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          cl /nologo /Zs /W4 /WX /Iabi\include abi\examples\basic_equipment.c
+          cl /nologo /Zs /std:c++17 /EHsc /W4 /WX /Iabi\include /Icpp\include cpp\examples\basic_equipment.cpp
+          cl /nologo /Zs /std:c++17 /EHsc /W4 /WX /Iabi\include /Icpp\include cpp\tests\test_cpp_public.cpp
+
+  python-package:
+    name: Python 3 SDK Packaging & Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile & install Python SDK package
+        run: |
+          python3 -m py_compile python/secsdriver/*.py python/examples/basic_equipment.py python/tests/test_python_public.py
+          python3 -m pip install --upgrade pip build
+          python3 -m build python/
+          python3 -m pip install python/dist/*.whl
+          python3 -c "import secsdriver; print('Imported secsdriver OK:', secsdriver.__all__)"
+
+  csharp-build:
+    name: C# / .NET Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Build solution (net8.0 & netstandard2.0)
+        run: |
+          dotnet build csharp/Gongmai.SecsDriver.sln -c Release -warnaserror
+      - name: Pack NuGet package dry-run
+        run: |
+          dotnet pack csharp/src/Gongmai.SecsDriver/Gongmai.SecsDriver.csproj -c Release --no-build -o ./nupkg
+
+  live-release-verify:
+    name: Live Release Binary E2E (${{ matrix.os }})
+    if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
+    needs: [leak-guard]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Download release binary & run live E2E (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./scripts/download_native.sh "${{ inputs.release_tag }}"
+          PYTHONPATH=python python3 python/tests/test_python_public.py
+          dotnet test csharp/tests/Gongmai.SecsDriver.Tests/Gongmai.SecsDriver.Tests.csproj -c Release --verbosity normal
+      - name: Download release binary & run Windows turnkey acceptance
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = "${{ inputs.release_tag }}"
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/gongmai-secs-driver-$tag-windows-amd64.zip"
+          Invoke-WebRequest -Uri $url -OutFile win-x64.zip
+          New-Item -ItemType Directory -Force -Path native\windows-amd64 | Out-Null
+          Expand-Archive -Path win-x64.zip -DestinationPath native\windows-amd64 -Force
+          powershell -ExecutionPolicy Bypass -File scripts\verify_windows.ps1 -Arch x64 -DistDir native -RequireAll

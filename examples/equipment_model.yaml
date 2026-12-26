@@ -1,0 +1,60 @@
+# Gongmai SECS/GEM Driver 声明式设备模型示例
+# 注意：设备型号（MDLN）由授权密文唯一解析决定，严禁在此文件填写 mdln/model 字段。
+version: 1
+soft_rev: "1.0.0"
+auto_standard_vars: true
+
+transport:
+  mode: passive               # passive (默认，等待 Host 连接) | active (主动拨号 Host)
+  address: "0.0.0.0:5000"
+  device_id: 0
+  strict_device_id: true      # 严格校验 DeviceID，不匹配回 S9F1
+  enable_gem300: false        # 开启需授权包含 feat_gem300
+  strict_control_substates: true
+  default_online_substate: remote
+  establish_comm_timeout_ms: 5000
+  linktest_interval_ms: 30000
+
+variables:
+  - id: 1001
+    kind: SVID
+    name: ChamberTemp
+    unit: C
+    format: F4
+    default: 25.0
+  - id: 1002
+    kind: DVID
+    name: WaferID
+    format: ASCII
+    default: ""
+  - id: 2001
+    kind: ECID
+    name: TargetTemp
+    unit: C
+    format: U4
+    default: 300
+    min: 50
+    max: 600
+
+alarms:
+  - id: 3001
+    name: OverTemp
+    text: Chamber Over Temperature
+
+events:
+  - id: 4001
+    name: WaferProcessComplete
+  - id: 4002
+    name: ControlStateChanged
+
+reports:
+  - id: 5001
+    vids: [1001, 1002]
+
+event_links:
+  - ceid: 4001
+    rptids: [5001]
+    enabled: true
+
+state_events:
+  control_state_change_ceid: 4002

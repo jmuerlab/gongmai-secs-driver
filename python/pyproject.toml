@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gongmai-secsdriver"
+version = "1.0.0"
+description = "Official Python 3 SDK for the Gongmai SECS/GEM Driver C ABI v1"
+readme = "../README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+keywords = ["secs", "gem", "hsms", "semiconductor", "semi-e5", "semi-e30", "semi-e37"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Manufacturing",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Hardware :: Hardware Drivers",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/jmuerlab/gongmai-secs-driver"
+Repository = "https://github.com/jmuerlab/gongmai-secs-driver"
+Issues = "https://github.com/jmuerlab/gongmai-secs-driver/issues"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["secsdriver*"]
