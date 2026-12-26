@@ -455,7 +455,9 @@ with tempfile.TemporaryDirectory(prefix='gongmai_win_verify_') as tmp:
         print(f"OK mdln={lic['mdln']} passed={passed}/{total} addr={addr}")
 "@
             $prevDriverLib = $env:SECS_DRIVER_LIB
+            $tmpPy = Join-Path ([System.IO.Path]::GetTempPath()) ("gongmai_win_probe_" + [System.Guid]::NewGuid().ToString("N") + ".py")
             try {
+                [System.IO.File]::WriteAllText($tmpPy, $pyScript, (New-Object System.Text.UTF8Encoding($false)))
                 $env:SECS_DRIVER_LIB = $b.DllPath
                 $env:SECS_REPO_ROOT = $RepoRoot
                 $env:SECS_MODEL_PATH = $ModelPath
@@ -463,7 +465,7 @@ with tempfile.TemporaryDirectory(prefix='gongmai_win_verify_') as tmp:
                 $env:SECS_CTL_EXE = $b.SecsctlExe
                 $env:SECS_EXPECT_MDLN = $ExpectedMdln
 
-                $pyOut = (& $py.Exe -c $pyScript 2>&1 | Out-String).Trim()
+                $pyOut = (& $py.Exe $tmpPy 2>&1 | Out-String).Trim()
                 if ($LASTEXITCODE -eq 0 -and $pyOut -match "OK mdln=") {
                     Add-CheckResult -Check ("Python-14ItemGEM[{0}]" -f $b.Arch) -Status "PASS" -Detail ("Python {0} ({1}-bit): {2}" -f $py.Version, $py.Bits, $pyOut)
                 } else {
@@ -473,6 +475,7 @@ with tempfile.TemporaryDirectory(prefix='gongmai_win_verify_') as tmp:
                 Add-CheckResult -Check ("Python-14ItemGEM[{0}]" -f $b.Arch) -Status "FAIL" -Detail $_.Exception.Message
             } finally {
                 $env:SECS_DRIVER_LIB = $prevDriverLib
+                Remove-Item -LiteralPath $tmpPy -Force -ErrorAction SilentlyContinue
             }
         }
     }
