@@ -52,10 +52,18 @@ namespace Gongmai.SecsDriver
                 Path.Combine(cwd, "dist")
             };
             string walk = baseDir;
+            string winSubdir = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+                ? (IntPtr.Size == 8 ? "windows-amd64" : "windows-386")
+                : null;
             for (int depth = 0; depth < 8 && !string.IsNullOrEmpty(walk); depth++)
             {
                 searchDirs.Add(Path.Combine(walk, "native"));
                 searchDirs.Add(Path.Combine(walk, "dist"));
+                if (!string.IsNullOrEmpty(winSubdir))
+                {
+                    searchDirs.Add(Path.Combine(walk, "native", winSubdir));
+                    searchDirs.Add(Path.Combine(walk, "dist", winSubdir));
+                }
                 walk = Path.GetDirectoryName(walk);
             }
 
