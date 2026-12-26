@@ -1,12 +1,25 @@
-# Gongmai SECS/GEM Driver SDK
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/icons/logo-horizontal-dark.svg" />
+    <img alt="GONGMAI SECS Driver — Commercial Semiconductor SECS/GEM Equipment SDK" src="./docs/brand/icons/logo-horizontal-light.svg" width="520" />
+  </picture>
+</p>
 
-[简体中文](./README.md) | **English**
+<p align="center">
+  <a href="./docs/C_ABI_REFERENCE.en.md"><img alt="C ABI v1" src="https://img.shields.io/badge/C%20ABI-v1%20%2866%20Symbols%29-2574FF" /></a>
+  <a href="#5-secsgem-in-60-seconds"><img alt="SEMI E5 E30 E37" src="https://img.shields.io/badge/SEMI-E5%20%7C%20E30%20%7C%20E37-0EA5E9" /></a>
+  <a href="./LICENSE"><img alt="SDK Wrappers MIT" src="https://img.shields.io/badge/SDK%20Wrappers-MIT-10B981" /></a>
+  <a href="https://docs.jmuer.cn/en/gongmai/secs-driver/"><img alt="Official Docs" src="https://img.shields.io/badge/Docs-docs.jmuer.cn-2574FF" /></a>
+  <a href="https://www.jmuer.cn/"><img alt="JMuer Website" src="https://img.shields.io/badge/Website-www.jmuer.cn-0F172A" /></a>
+  <a href="https://github.com/jmuerlab/gongmai-secs-driver/releases"><img alt="Native Binaries" src="https://img.shields.io/github/v/release/jmuerlab/gongmai-secs-driver?include_prereleases&label=Native%20Binaries&color=0F172A" /></a>
+  <a href="https://github.com/jmuerlab/gongmai-secs-driver"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/jmuerlab/gongmai-secs-driver?style=social" /></a>
+</p>
 
-[![GitHub stars](https://img.shields.io/github/stars/jmuerlab/gongmai-secs-driver?style=social)](https://github.com/jmuerlab/gongmai-secs-driver)
-[![GitHub release](https://img.shields.io/github/v/release/jmuerlab/gongmai-secs-driver?label=Release)](https://github.com/jmuerlab/gongmai-secs-driver/releases)
-[![C ABI](https://img.shields.io/badge/C%20ABI-v1%20(66%20Symbols)-blue)](./docs/C_ABI_REFERENCE.en.md)
-[![SEMI](https://img.shields.io/badge/SEMI-E5%20%7C%20E30%20%7C%20E37-0A7E3A)](#5-secsgem-in-60-seconds)
-[![License](https://img.shields.io/badge/SDK%20License-MIT-green)](./LICENSE)
+<p align="center">
+  <a href="./README.md">简体中文</a> ｜ <strong>English</strong>
+</p>
+
+# GONGMAI SECS Driver — Commercial SECS/GEM Equipment SDK
 
 > 🌐 **Official Website**: [https://www.jmuer.cn](https://www.jmuer.cn/) ｜ 📚 **Official Docs Hub**: [https://docs.jmuer.cn/en/gongmai/secs-driver/](https://docs.jmuer.cn/en/gongmai/secs-driver/) ｜ 📦 **Precompiled Binaries**: [GitHub Releases](https://github.com/jmuerlab/gongmai-secs-driver/releases)
 
@@ -27,6 +40,30 @@ Integrating semiconductor tools with fab Host/EAP systems using legacy SECS driv
 | **3. Fragile Cursor-Based SECS-II Builders** | Deep `MakeObject / Set* / CloseObject` cursor calls prone to leaks & misalignment | **3-Track Data API**: fast zero-serialization scalars + cursor-free native `SecsItem` trees + declarative Typed-JSON |
 | **4. Blind Field Commissioning** | Truncated single-line logs and no built-in fab pre-check tool | Daily-rolling **complete, untruncated multi-line SEMI SML logs** + `secsctl host-check` **14-item SEMI GEM self-check** |
 | **5. OS Lock-In & Fragile Hardware Dongles** | Windows-only binaries + physical USB dongles that break in cleanrooms | Native **Windows x64/x86, Linux amd64, macOS arm64** libraries; air-gapped offline cryptographic licensing, tamper-proof `MDLN`, and **OT zero-crash (`os.Exit`-free) runtime policy** |
+
+---
+
+## Architecture & Fab Integration Flow
+
+```mermaid
+flowchart LR
+    subgraph OEM["Equipment Controller (C# / C++17 / Python / C99)"]
+        A["1. Declarative Model\nequipment_model.yaml\nSVID / DVID / ECID / ALID / CEID"] --> B["2. Zero-Dependency SDK\n~20 Lines · Return-Value Callbacks"]
+    end
+
+    subgraph Core["GONGMAI SECS Driver Core (C ABI v1 · 66 Symbols)"]
+        C["SEMI E5 / E30 / E37 Engine\nHSMS-SS · Re-Entrant Safe · 3-Track Data API"]
+        D["Fab-Grade Resilience\nSQLite WAL Spool · Multi-Line SML · Offline License"]
+        C <--> D
+    end
+
+    subgraph FAB["Semiconductor Fab Host / EAP"]
+        E["S1 Online · S2 Reports/RCMD · S5 Alarms\nS6 Events/Trace/Spool · S7 Recipes · S10 Terminal"]
+    end
+
+    B -- "Native C ABI FFI\n(.dll / .so / .dylib)" --> C
+    C <-- "HSMS-SS (TCP/IP)\nSEMI E5·E30·E37" --> E
+```
 
 ---
 

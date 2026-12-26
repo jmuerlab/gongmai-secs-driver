@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 440" width="560" height="440" fill="none">
+  <title>GONGMAI SECS Driver — Stacked Lockup (Light · Luminous IC Package)</title>
+  <defs>
+    <filter id="secs-sl-tile-shadow" x="14" y="14" width="484" height="492" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#2574FF" flood-opacity="0.14"/>
+    </filter>
+    <linearGradient id="secs-sl-tile-bg" x1="34" y1="34" x2="478" y2="478" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="62%" stop-color="#F4F9FF"/>
+      <stop offset="100%" stop-color="#E6F2FF"/>
+    </linearGradient>
+    <linearGradient id="secs-sl-die" x1="126" y1="126" x2="386" y2="386" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2574FF"/>
+      <stop offset="40%" stop-color="#389BFF"/>
+      <stop offset="76%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <radialGradient id="secs-sl-sheen" cx="30%" cy="26%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="secs-sl-pins" x1="90" y1="90" x2="422" y2="422" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="secs-sl-mint" x1="322" y1="108" x2="404" y2="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5EEAD4"/>
+      <stop offset="48%" stop-color="#2DD4BF"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <linearGradient id="secs-sl-cyan" x1="112" y1="324" x2="184" y2="396" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="50%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+    <filter id="secs-sl-mark-shadow" x="76" y="76" width="360" height="360" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#2574FF" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <g transform="translate(164.685 20.685) scale(0.45045)">
+    <rect x="34" y="34" width="444" height="444" rx="96" fill="url(#secs-sl-tile-bg)" stroke="#BFDBFE" stroke-width="3.0" filter="url(#secs-sl-tile-shadow)"/>
+    <rect x="37" y="37" width="438" height="438" rx="93" stroke="#FFFFFF" stroke-opacity="0.95" stroke-width="1.5"/>
+    <g filter="url(#secs-sl-mark-shadow)">
+      <!-- Semiconductor IC Package Lead Pins (Bright Sky-Cyan Metallic) -->
+      <g fill="url(#secs-sl-pins)">
+        <rect x="178" y="90" width="24" height="44" rx="8"/>
+        <rect x="244" y="90" width="24" height="44" rx="8"/>
+        <rect x="244" y="378" width="24" height="44" rx="8"/>
+        <rect x="310" y="378" width="24" height="44" rx="8"/>
+        <rect x="90" y="178" width="44" height="24" rx="8"/>
+        <rect x="90" y="244" width="44" height="24" rx="8"/>
+        <rect x="378" y="244" width="44" height="24" rx="8"/>
+        <rect x="378" y="310" width="44" height="24" rx="8"/>
+      </g>
+      <!-- Silicon IC Package Body with Authentic Pin-1 45° Orientation Chamfer -->
+      <path d="M 178 126 L 354 126 C 371.7 126 386 140.3 386 158 L 386 354 C 386 371.7 371.7 386 354 386 L 158 386 C 140.3 386 126 371.7 126 354 L 126 178 Z" fill="url(#secs-sl-die)"/>
+      <path d="M 178 126 L 354 126 C 371.7 126 386 140.3 386 158 L 386 354 C 386 371.7 371.7 386 354 386 L 158 386 C 140.3 386 126 371.7 126 354 L 126 178 Z" fill="url(#secs-sl-sheen)"/>
+      <path d="M 184 140 L 350 140 C 362 140 372 150 372 162 L 372 350 C 372 362 362 372 350 372 L 162 372 C 150 372 140 362 140 350 L 140 184 Z" stroke="#FFFFFF" stroke-opacity="0.34" stroke-width="2.5"/>
+      <!-- Pure White Coupled Duplex SECS S Signal Bus (Primary SxFy <-> Secondary SxFy+1) -->
+      <path d="M 302 172 C 310.8 172 318 179.2 318 188 C 318 196.8 310.8 204 302 204 L 214 204 C 211.8 204 210 205.8 210 208 L 210 226 C 210 228.2 211.8 230 214 230 L 246 230 C 250.2 230 253.2 234.1 251.8 238.1 L 244.4 259.6 C 243.5 261.9 241.3 262 238.9 262 L 214 262 C 193.0 262 178 247.0 178 226 L 178 208 C 178 187.0 193.0 172 214 172 Z" fill="#FFFFFF"/>
+      <path d="M 210 322 C 201.2 322 194 314.8 194 306 C 194 297.2 201.2 290 210 290 L 298 290 C 300.2 290 302 288.2 302 286 L 302 266 C 302 263.8 300.2 262 298 262 L 266 262 C 261.8 262 258.8 257.9 260.2 253.9 L 267.6 232.4 C 268.5 230.1 270.7 230 273.1 230 L 298 230 C 319.0 230 334 245.0 334 266 L 334 286 C 334 307.0 319.0 322 298 322 Z" fill="#FFFFFF"/>
+    </g>
+    <!-- Top-Right Emerald Equipment / GEM Online Core -->
+    <circle cx="364" cy="148" r="50" fill="#2DD4BF" fill-opacity="0.20"/>
+    <circle cx="364" cy="148" r="36" fill="url(#secs-sl-mint)" stroke="#FFFFFF" stroke-width="5.0"/>
+    <circle cx="353" cy="137" r="8.8" fill="#FFFFFF" fill-opacity="0.65"/>
+    <!-- Bottom-Left Sky-Cyan FAB Host / EAP Core -->
+    <circle cx="148" cy="364" r="38" fill="#38BDF8" fill-opacity="0.20"/>
+    <circle cx="148" cy="364" r="27" fill="url(#secs-sl-cyan)" stroke="#FFFFFF" stroke-width="4.5"/>
+    <circle cx="140" cy="356" r="6.5" fill="#FFFFFF" fill-opacity="0.65"/>
+  </g>
+  <g transform="translate(41.8 286.0) scale(0.6200)" fill="#0F172A">
+    <path d="M 32 -1.5 C 45 -1.5 54.5 4.2 59.5 14 L 46.8 20.5 C 43.8 14.8 38.6 11.3 32 11.3 C 20.5 11.3 13.8 20 13.8 36 C 13.8 52 20.5 60.7 32.5 60.7 C 42 60.7 48.2 55.8 49.4 47 H 31 V 35 H 62.5 V 72 H 51.2 L 50 63.2 C 45.6 69.6 38.8 73.5 29.8 73.5 C 11.5 73.5 0 60.5 0 36 C 0 11.5 12 -1.5 32 -1.5 Z"/>
+    <g transform="translate(74.0 0)"><path fill-rule="evenodd" clip-rule="evenodd" d="M 31 -1.5 C 50 -1.5 62 11 62 36 C 62 61 50 73.5 31 73.5 C 12 73.5 0 61 0 36 C 0 11 12 -1.5 31 -1.5 Z M 31 11.3 C 20 11.3 13.8 19.5 13.8 36 C 13.8 52.5 20 60.7 31 60.7 C 42 60.7 48.2 52.5 48.2 36 C 48.2 19.5 42 11.3 31 11.3 Z"/></g>
+    <g transform="translate(150.0 0)"><path d="M 0 0 H 13.5 L 43 46 V 0 H 56 V 72 H 42.5 L 13 26 V 72 H 0 Z"/></g>
+    <g transform="translate(220.0 0)"><path d="M 32 -1.5 C 45 -1.5 54.5 4.2 59.5 14 L 46.8 20.5 C 43.8 14.8 38.6 11.3 32 11.3 C 20.5 11.3 13.8 20 13.8 36 C 13.8 52 20.5 60.7 32.5 60.7 C 42 60.7 48.2 55.8 49.4 47 H 31 V 35 H 62.5 V 72 H 51.2 L 50 63.2 C 45.6 69.6 38.8 73.5 29.8 73.5 C 11.5 73.5 0 60.5 0 36 C 0 11.5 12 -1.5 32 -1.5 Z"/></g>
+    <g transform="translate(294.0 0)"><path d="M 0 0 H 15.5 L 34 45.5 L 52.5 0 H 68 V 72 H 54.8 V 23.5 L 39.2 61.5 H 28.8 L 13.2 23.5 V 72 H 0 Z"/></g>
+    <g transform="translate(376.0 0)"><path fill-rule="evenodd" clip-rule="evenodd" d="M 22.8 0 H 37.2 L 60 72 H 45.8 L 40.8 55.5 H 19.2 L 14.2 72 H 0 Z M 22.8 43.5 H 37.2 L 30 19.2 Z"/></g>
+    <g transform="translate(450.0 0)"><path d="M 0 0 H 13.5 V 72 H 0 Z"/></g>
+  </g>
+  <rect x="342.9" y="290" width="2.5" height="38" rx="1.25" fill="#CBD5E1"/>
+  <g transform="translate(359.2 286.0) scale(0.6200)" fill="#2574FF">
+    <path d="M 28.5 -1.5 C 40.8 -1.5 49.5 4.2 53.2 13.8 L 40.6 19.2 C 38.4 13.8 34 11 27.6 11 C 20.6 11 16 14.4 16 19.8 C 16 25 19.8 27.6 28.4 29.5 L 34.4 30.8 C 47.6 33.6 54.5 40.2 54.5 51.6 C 54.5 65.2 44 73.5 27.4 73.5 C 13.2 73.5 3.6 66.8 0 55.5 L 12.8 50.2 C 15.2 57.2 20.2 60.8 27.8 60.8 C 35.6 60.8 40.6 57.4 40.6 52.0 C 40.6 46.8 36.8 44.2 28.2 42.3 L 22.2 41.0 C 9.6 38.2 2.4 31.6 2.4 20.4 C 2.4 7.2 13.0 -1.5 28.5 -1.5 Z"/>
+    <g transform="translate(68.0 0)"><path d="M 0 0 H 48 V 12.5 H 13.5 V 29.5 H 43.5 V 42 H 13.5 V 59.5 H 48.5 V 72 H 0 Z"/></g>
+    <g transform="translate(130.5 0)"><path d="M 32 -1.5 C 45.2 -1.5 54.4 4.8 58.6 16 L 45.6 21.4 C 43 14.8 38.2 11.3 31.8 11.3 C 20.5 11.3 13.8 19.8 13.8 36 C 13.8 52.2 20.5 60.7 31.8 60.7 C 38.4 60.7 43.4 57 46 50.2 L 58.8 55.6 C 54.4 67 45.2 73.5 32 73.5 C 12 73.5 0 60.8 0 36 C 0 11.2 12 -1.5 32 -1.5 Z"/></g>
+    <g transform="translate(202.5 0)"><path d="M 28.5 -1.5 C 40.8 -1.5 49.5 4.2 53.2 13.8 L 40.6 19.2 C 38.4 13.8 34 11 27.6 11 C 20.6 11 16 14.4 16 19.8 C 16 25 19.8 27.6 28.4 29.5 L 34.4 30.8 C 47.6 33.6 54.5 40.2 54.5 51.6 C 54.5 65.2 44 73.5 27.4 73.5 C 13.2 73.5 3.6 66.8 0 55.5 L 12.8 50.2 C 15.2 57.2 20.2 60.8 27.8 60.8 C 35.6 60.8 40.6 57.4 40.6 52.0 C 40.6 46.8 36.8 44.2 28.2 42.3 L 22.2 41.0 C 9.6 38.2 2.4 31.6 2.4 20.4 C 2.4 7.2 13.0 -1.5 28.5 -1.5 Z"/></g>
+  </g>
+  <text x="280" y="382" text-anchor="middle" fill="#64748B" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="600" letter-spacing="5.8">SECS/GEM DRIVER</text>
+</svg>

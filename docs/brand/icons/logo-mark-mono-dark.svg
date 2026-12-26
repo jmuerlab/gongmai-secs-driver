@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <title>GONGMAI SECS Driver Brand Mark — Monochrome Dark (IC Package Geometry)</title>
+  <!-- Single-ink IC Package with Pins + Carved Duplex S + Dual Port Nodes (True Transparent Cutouts via evenodd) -->
+  <g fill="#0F172A">
+    <rect x="178" y="90" width="24" height="36" rx="7"/>
+    <rect x="244" y="90" width="24" height="36" rx="7"/>
+    <rect x="244" y="386" width="24" height="36" rx="7"/>
+    <rect x="310" y="386" width="24" height="36" rx="7"/>
+    <rect x="90" y="178" width="36" height="24" rx="7"/>
+    <rect x="90" y="244" width="36" height="24" rx="7"/>
+    <rect x="386" y="244" width="36" height="24" rx="7"/>
+    <rect x="386" y="310" width="36" height="24" rx="7"/>
+    <path fill-rule="evenodd" clip-rule="evenodd" d="
+      M 178 126 L 354 126 C 371.7 126 386 140.3 386 158 L 386 354 C 386 371.7 371.7 386 354 386 L 158 386 C 140.3 386 126 371.7 126 354 L 126 178 Z
+      M 302 172 C 310.8 172 318 179.2 318 188 C 318 196.8 310.8 204 302 204 L 214 204 C 211.8 204 210 205.8 210 208 L 210 226 C 210 228.2 211.8 230 214 230 L 246 230 C 250.2 230 253.2 234.1 251.8 238.1 L 244.4 259.6 C 243.5 261.9 241.3 262 238.9 262 L 214 262 C 193.0 262 178 247.0 178 226 L 178 208 C 178 187.0 193.0 172 214 172 Z
+      M 210 322 C 201.2 322 194 314.8 194 306 C 194 297.2 201.2 290 210 290 L 298 290 C 300.2 290 302 288.2 302 286 L 302 266 C 302 263.8 300.2 262 298 262 L 266 262 C 261.8 262 258.8 257.9 260.2 253.9 L 267.6 232.4 C 268.5 230.1 270.7 230 273.1 230 L 298 230 C 319.0 230 334 245.0 334 266 L 334 286 C 334 307.0 319.0 322 298 322 Z
+      M 358 122 A 24 24 0 1 0 358 170 A 24 24 0 1 0 358 122 Z
+      M 154 342 A 20 20 0 1 0 154 382 A 20 20 0 1 0 154 342 Z
+    "/>
+  </g>
+</svg>

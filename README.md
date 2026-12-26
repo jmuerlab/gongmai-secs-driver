@@ -1,12 +1,25 @@
-# Gongmai SECS/GEM Driver SDK
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/icons/logo-horizontal-dark.svg" />
+    <img alt="GONGMAI SECS Driver — 工脉半导体 SECS/GEM 商业化设备端驱动 SDK" src="./docs/brand/icons/logo-horizontal-light.svg" width="520" />
+  </picture>
+</p>
 
-**简体中文** | [English](./README.en.md)
+<p align="center">
+  <a href="./docs/C_ABI_REFERENCE.md"><img alt="C ABI v1" src="https://img.shields.io/badge/C%20ABI-v1%20%2866%20Symbols%29-2574FF" /></a>
+  <a href="#五secsgem-快速科普1-分钟看懂核心概念"><img alt="SEMI E5 E30 E37" src="https://img.shields.io/badge/SEMI-E5%20%7C%20E30%20%7C%20E37-0EA5E9" /></a>
+  <a href="./LICENSE"><img alt="SDK Wrappers MIT" src="https://img.shields.io/badge/SDK%20Wrappers-MIT-10B981" /></a>
+  <a href="https://docs.jmuer.cn/gongmai/secs-driver/"><img alt="官方文档中心" src="https://img.shields.io/badge/官方文档-docs.jmuer.cn-2574FF" /></a>
+  <a href="https://www.jmuer.cn/"><img alt="家睦科技官网" src="https://img.shields.io/badge/官网-www.jmuer.cn-0F172A" /></a>
+  <a href="https://github.com/jmuerlab/gongmai-secs-driver/releases"><img alt="Native Binaries" src="https://img.shields.io/github/v/release/jmuerlab/gongmai-secs-driver?include_prereleases&label=Native%20Binaries&color=0F172A" /></a>
+  <a href="https://github.com/jmuerlab/gongmai-secs-driver"><img alt="GitHub Stars" src="https://img.shields.io/github/stars/jmuerlab/gongmai-secs-driver?style=social" /></a>
+</p>
 
-[![GitHub stars](https://img.shields.io/github/stars/jmuerlab/gongmai-secs-driver?style=social)](https://github.com/jmuerlab/gongmai-secs-driver)
-[![GitHub release](https://img.shields.io/github/v/release/jmuerlab/gongmai-secs-driver?label=Release)](https://github.com/jmuerlab/gongmai-secs-driver/releases)
-[![C ABI](https://img.shields.io/badge/C%20ABI-v1%20(66%20Symbols)-blue)](./docs/C_ABI_REFERENCE.md)
-[![SEMI](https://img.shields.io/badge/SEMI-E5%20%7C%20E30%20%7C%20E37-0A7E3A)](#五secsgem-快速科普1-分钟看懂核心概念)
-[![License](https://img.shields.io/badge/SDK%20License-MIT-green)](./LICENSE)
+<p align="center">
+  <strong>简体中文</strong> ｜ <a href="./README.en.md">English</a>
+</p>
+
+# GONGMAI SECS Driver — 工脉半导体 SECS/GEM 商业化设备端驱动 SDK
 
 > 🌐 **家睦科技官网**：[https://www.jmuer.cn](https://www.jmuer.cn/) ｜ 📚 **官方文档中心**：[https://docs.jmuer.cn/gongmai/secs-driver/](https://docs.jmuer.cn/gongmai/secs-driver/) ｜ 📦 **预编译动态库下载**：[GitHub Releases](https://github.com/jmuerlab/gongmai-secs-driver/releases)
 
@@ -27,6 +40,30 @@
 | **3. SECS-II 嵌套游标极易错位与泄漏** | 层层 `MakeObject → Set* → CloseObject`，嵌套稍深就内存泄漏或游标错位 | **三轨数据接口**：轨 1 高频标量直通（零序列化）+ 轨 2 零游标原生 `SecsItem` 树 + 轨 3 声明式 Typed-JSON |
 | **4. 现场联调盲人摸象、缺验收手段** | 日志单行截断或格式混乱，只能进厂后靠 FAB EAP 反复试错 | 内置每日滚动**完整无截断的多行标准 SEMI SML 日志** + 随包提供 `secsctl host-check` **14 项 SEMI GEM 厂内一键自检** |
 | **5. 平台锁死与加密狗运维噩梦** | 强绑定 Windows 桌面 + 实体 USB 加密狗易丢易损、涉密内网无法在线激活 | **Windows x64/x86 + Linux amd64 + macOS arm64** 全平台原生动态库；纯离线加密授权（零外联）、权威 `MDLN` 防篡改、**OT 运行期永不 `os.Exit`/崩进程** |
+
+---
+
+## 产品工作原理与晶圆厂协同闭环
+
+```mermaid
+flowchart LR
+    subgraph OEM["半导体设备上位机 (C# / C++17 / Python / C99)"]
+        A["1. 声明式设备模型\nequipment_model.yaml\nSVID / DVID / ECID / ALID / CEID"] --> B["2. 多语言零依赖 SDK\n~20 行接入 · 同步返回值决策回调"]
+    end
+
+    subgraph Core["GONGMAI SECS Driver 原生内核 (C ABI v1 · 66 符号)"]
+        C["SEMI E5 / E30 / E37 协议引擎\nHSMS-SS · 回调重入防死锁 · 三轨数据 API"]
+        D["工业级韧性与合规组件\nSQLite WAL Spool · 多行标准 SML 日志 · 离线授权验签"]
+        C <--> D
+    end
+
+    subgraph FAB["晶圆厂 Host / EAP 系统"]
+        E["S1 建链 · S2 动态订阅/指令 · S5 报警\nS6 事件/Trace/Spool · S7 配方 · S10 终端"]
+    end
+
+    B -- "FFI 零依赖调用\n(.dll / .so / .dylib)" --> C
+    C <-- "HSMS-SS (TCP/IP)\nSEMI E5·E30·E37" --> E
+```
 
 ---
 
