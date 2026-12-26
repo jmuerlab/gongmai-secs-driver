@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./docs/brand/icons/logo-horizontal-dark.svg" />
-    <img alt="GONGMAI SECS Driver — 工脉半导体 SECS/GEM 商业化设备端驱动 SDK" src="./docs/brand/icons/logo-horizontal-light.svg" width="520" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/jmuerlab/gongmai-secs-driver@main/docs/brand/icons/logo-horizontal-dark.svg" />
+    <img alt="GONGMAI SECS Driver — 工脉半导体 SECS/GEM 商业化设备端驱动 SDK" src="https://cdn.jsdelivr.net/gh/jmuerlab/gongmai-secs-driver@main/docs/brand/icons/logo-horizontal-light.svg" width="520" />
   </picture>
 </p>
 
