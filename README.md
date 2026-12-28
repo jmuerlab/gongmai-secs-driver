@@ -25,7 +25,7 @@
 
 **Gongmai SECS/GEM Driver** 是由[家睦科技（JMUER）](https://www.jmuer.cn/)打造的商业级半导体设备端 **SECS/GEM（SEMI E5 / E30 / E37）** 中间件 SDK。
 
-底层采用高性能 Go 协议内核编译为全平台原生 **C ABI v1 动态库**（Windows x64/x86 `.dll` + MSVC `.lib`/`.def`、Linux `.so`、macOS `.dylib`），本仓库以 **MIT 协议开源**发布冻结的 **66 符号 C 头文件**以及零第三方依赖的 **C++17 / Python 3 / C#（`.NET 8` & `.NET Framework 4.7.2+`）** 官方 SDK、示例、14 项合规测试套件与官方长期离线试用凭证（`trial/license.lcl2`），助力半导体设备厂商 **15 分钟完成晶圆厂（FAB）Host / EAP 接入**。
+底层采用高性能 Go 协议内核编译为全平台原生 **C ABI v1 动态库**（Windows x64/x86 `.dll` + MSVC `.lib`/`.def`、Linux `.so`、macOS `.dylib`），本仓库以 **MIT 协议开源**发布冻结的 **66 符号 C 头文件**以及官方 **C++17 / Python 3 / C#（`.NET 8` & `.NET Framework 4.7.2+`） / Java 8+（JNA）** SDK、示例、14 项合规测试套件与官方长期离线试用凭证（`trial/license.lcl2`），助力半导体设备厂商 **15 分钟完成晶圆厂（FAB）Host / EAP 接入**。
 
 ---
 
@@ -47,7 +47,7 @@
 
 ```mermaid
 flowchart LR
-    subgraph OEM["半导体设备上位机 (C# / C++17 / Python / C99)"]
+    subgraph OEM["半导体设备上位机 (C# / Java / C++17 / Python / C99)"]
         A["1. 声明式设备模型\nequipment_model.yaml\nSVID / DVID / ECID / ALID / CEID"] --> B["2. 多语言零依赖 SDK\n~20 行接入 · 同步返回值决策回调"]
     end
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## 二、面向哪些用户与典型场景？
 
-- **半导体设备制造商（OEM）上位机研发团队**：单晶生长炉、蚀刻、薄膜沉积、涂胶显影、量测检测、分选与封测等机台厂商，使用 **C#（WPF / WinForms / .NET 8 / .NET Framework 4.7.2+）**、**C/C++（Qt / MFC / CMake）**、**Python 3**，或通过 66 符号纯 C ABI 对接 **LabVIEW / Delphi / Rust / Java**，快速交付符合 SEMI 标准的 FAB 接入能力。
+- **半导体设备制造商（OEM）上位机研发团队**：单晶生长炉、蚀刻、薄膜沉积、涂胶显影、量测检测、分选与封测等机台厂商，使用 **C#（WPF / WinForms / .NET 8 / .NET Framework 4.7.2+）**、**Java 8/11/17/21+（JNA 直连动态库）**、**C/C++（Qt / MFC / CMake）**、**Python 3**，或通过 66 符号纯 C ABI 对接 **LabVIEW / Delphi / Rust**，快速交付符合 SEMI 标准的 FAB 接入能力。
 - **存量机台跨平台升级与国产化替代**：支持将老旧 Windows 32 位 / 64 位上位机平滑升级，或无缝迁移至 Linux 工控机与边缘主机，一套 YAML 设备模型与同一套 API 跨端通用。
 - **设备出厂 FAT 验收与现场交付工程师**：无需等待客户晶圆厂 EAP 环境就绪，在出厂前即可通过 `secsctl validate` 静态校验模型、用 `secsctl host-check` 跑通 14 项 GEM 合规测试，并留存标准多行 SEMI SML 通信审计日志直接交付 FAB 对账。
 
@@ -167,6 +167,43 @@ with SecsDriver(
     drv.set_var(1001, SecsItem.f4(26)) # 轨 2：原生 SECS-II Item
     drv.start()
     drv.trigger_event(4001, {"1002": "WAFER-001"})
+```
+
+</details>
+
+<details>
+<summary><b>Java 8 / 11 / 17 / 21+（JNA 直连现有动态库，Maven 工程）</b></summary>
+
+```java
+import com.jmuer.secs.*;
+
+SecsInitOptions opts = SecsInitOptions.builder()
+        .modelConfigPath("examples/equipment_model.yaml")
+        .licenseFilePath("trial/license.lcl2")
+        .stateDbPath("./data/secs_state.db")
+        .smlLogDir("./logs/sml")
+        .build();
+
+try (SecsDriver driver = new SecsDriver(opts)) {
+    driver.setCallbacks(SecsCallbacks.builder()
+            .onRemoteCommand((rcmd, objspec, pJson, pItem) -> {
+                if ("START".equals(rcmd)) {
+                    driver.setProcessState(SecsProcessState.EXECUTING);
+                    driver.triggerEvent(4001, "{\"1002\":\"WAFER-JAVA-01\"}");
+                    return 0; // HCACK=0，内核先回 S2F42 再发 S6F11
+                }
+                return 1;
+            })
+            .onDateTimeSet(ts -> 0)
+            .build());
+    driver.setVar(1001, 25.5);
+    driver.start();
+}
+```
+
+```bash
+# 运行 Java SDK 单元测试与 14 项 SEMI GEM 实机自检
+mvn -f java/pom.xml test
 ```
 
 </details>
@@ -273,6 +310,7 @@ powershell -ExecutionPolicy Bypass -File scripts\verify_windows.ps1 -Arch x64 -D
 | **C++17** | [`cpp/`](./cpp/) | Header-only RAII（GCC / Clang / MSVC + CMake） | 零依赖 |
 | **Python 3** | [`python/`](./python/) | Python 3.9+（标准库 `ctypes`） | 零依赖 |
 | **C# / .NET** | [`csharp/`](./csharp/) | `.NET 8` & `.NET Framework 4.7.2+`（`netstandard2.0`） | 零依赖 |
+| **Java 8+（JNA）** | [`java/`](./java/) | Java 8 / 11 / 17 / 21+（Maven，直连现有 `.dll`/`.so`/`.dylib`） | 仅 `jna` |
 
 ### 官方链接与文档中心
 

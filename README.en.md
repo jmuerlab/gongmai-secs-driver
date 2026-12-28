@@ -25,7 +25,7 @@
 
 **Gongmai SECS/GEM Driver** is a commercial **SEMI E5 / E30 / E37 (SECS/GEM)** equipment-side middleware SDK built by [JMuer Technologies](https://www.jmuer.cn/) for semiconductor equipment manufacturers (OEMs).
 
-Its high-performance Go protocol core compiles into cross-platform native **C ABI v1 shared libraries** (Windows x64/x86 `.dll` + MSVC `.lib`/`.def`, Linux `.so`, macOS `.dylib`). This MIT-licensed repository ships the **frozen 66-symbol C ABI header**, zero-dependency **C++17 / Python 3 / C# (`.NET 8` & `.NET Framework 4.7.2+`)** SDK bindings, runnable examples, a 14-item GEM compliance suite, and an official unbound offline trial license (`trial/license.lcl2`), enabling equipment teams to **integrate with fab Host/EAP systems in 15 minutes**.
+Its high-performance Go protocol core compiles into cross-platform native **C ABI v1 shared libraries** (Windows x64/x86 `.dll` + MSVC `.lib`/`.def`, Linux `.so`, macOS `.dylib`). This MIT-licensed repository ships the **frozen 66-symbol C ABI header**, official **C++17 / Python 3 / C# (`.NET 8` & `.NET Framework 4.7.2+`) / Java 8+ (JNA)** SDK bindings, runnable examples, a 14-item GEM compliance suite, and an official unbound offline trial license (`trial/license.lcl2`), enabling equipment teams to **integrate with fab Host/EAP systems in 15 minutes**.
 
 ---
 
@@ -47,7 +47,7 @@ Integrating semiconductor tools with fab Host/EAP systems using legacy SECS driv
 
 ```mermaid
 flowchart LR
-    subgraph OEM["Equipment Controller (C# / C++17 / Python / C99)"]
+    subgraph OEM["Equipment Controller (C# / Java / C++17 / Python / C99)"]
         A["1. Declarative Model\nequipment_model.yaml\nSVID / DVID / ECID / ALID / CEID"] --> B["2. Zero-Dependency SDK\n~20 Lines · Return-Value Callbacks"]
     end
 
@@ -184,6 +184,7 @@ New to semiconductor fab connectivity? SECS/GEM consists of **three protocol lay
 | **C++17** | [`cpp/`](./cpp/) | Header-only RAII (GCC / Clang / MSVC + CMake) | Zero |
 | **Python 3** | [`python/`](./python/) | Python 3.9+ (stdlib `ctypes`) | Zero |
 | **C# / .NET** | [`csharp/`](./csharp/) | `.NET 8` & `.NET Framework 4.7.2+` (`netstandard2.0`) | Zero |
+| **Java 8+ (JNA)** | [`java/`](./java/) | Java 8 / 11 / 17 / 21+ (Maven, directly loads existing `.dll`/`.so`/`.dylib`) | `jna` only |
 
 ### Official Links & Technical Guides
 

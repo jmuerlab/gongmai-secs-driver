@@ -41,7 +41,7 @@ jobs:
           fi
           echo "Leak scan passed (0 hits)."
 
-      - name: Verify C ABI v1 66-symbol parity across C header, C++, Python, and C#
+      - name: Verify C ABI v1 66-symbol parity across C header, C++, Python, C#, and Java
         shell: bash
         run: |
           python3 - <<'PY'
@@ -54,8 +54,9 @@ jobs:
           cpp = open("cpp/include/secs_driver.hpp", encoding="utf-8").read()
           py = open("python/secsdriver/_native.py", encoding="utf-8").read()
           cs = open("csharp/src/Gongmai.SecsDriver/NativeMethods.cs", encoding="utf-8").read()
+          java = open("java/src/main/java/com/jmuer/secs/SecsLibrary.java", encoding="utf-8").read()
 
-          for label, content in [("C++17", cpp), ("Python 3", py), ("C#", cs)]:
+          for label, content in [("C++17", cpp), ("Python 3", py), ("C#", cs), ("Java 8+ (JNA)", java)]:
               missing = [s for s in expected if s not in content]
               if missing:
                   sys.exit(f"ERROR: {label} SDK missing symbols: {missing}")
@@ -129,6 +130,24 @@ jobs:
         run: |
           dotnet pack csharp/src/Gongmai.SecsDriver/Gongmai.SecsDriver.csproj -c Release --no-build -o ./nupkg
 
+  java-build:
+    name: Java 8+ (JNA) Maven Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Compile Java 8+ JNA SDK & tests (-Werror)
+        run: |
+          mvn -B -f java/pom.xml test-compile package -DskipTests
+
   live-release-verify:
     name: Live Release Binary E2E (${{ matrix.os }})
     if: github.event_name == 'workflow_dispatch' && inputs.release_tag != ''
@@ -146,7 +165,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "8.0.x"
-      - name: Download release binary & run 4-language live E2E (Linux)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Download release binary & run 5-language live E2E (Linux)
         if: runner.os == 'Linux'
         shell: bash
         run: |
@@ -158,7 +182,8 @@ jobs:
           /tmp/test_cpp_public examples/equipment_model.yaml trial/license.lcl2
           PYTHONPATH=python python3 python/tests/test_python_public.py
           dotnet test csharp/tests/Gongmai.SecsDriver.Tests/Gongmai.SecsDriver.Tests.csproj -c Release --verbosity normal
-      - name: Download release binary & run Windows turnkey acceptance
+          SECS_DRIVER_LIB="$(pwd)/native/libsecsdriver.so" SECS_TRIAL_LCL2="$(pwd)/trial/license.lcl2" SECSCTL_BIN="$(pwd)/native/secsctl" mvn -B -f java/pom.xml test
+      - name: Download release binary & run Windows turnkey acceptance + Java E2E
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -168,6 +193,10 @@ jobs:
           New-Item -ItemType Directory -Force -Path native\windows-amd64 | Out-Null
           Expand-Archive -Path win-x64.zip -DestinationPath native\windows-amd64 -Force
           powershell -ExecutionPolicy Bypass -File scripts\verify_windows.ps1 -Arch x64 -DistDir native -RequireAll
+          $env:SECS_DRIVER_LIB = (Resolve-Path "native\windows-amd64\secsdriver_x64.dll").Path
+          $env:SECS_TRIAL_LCL2 = (Resolve-Path "trial\license.lcl2").Path
+          $env:SECSCTL_BIN = (Resolve-Path "native\windows-amd64\secsctl.exe").Path
+          mvn -B -f java/pom.xml test
 
   live-release-verify-macos:
     name: Live Release Binary E2E (macos-latest, optional)
