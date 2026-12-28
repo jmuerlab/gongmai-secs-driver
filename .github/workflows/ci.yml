@@ -54,7 +54,7 @@ jobs:
           cpp = open("cpp/include/secs_driver.hpp", encoding="utf-8").read()
           py = open("python/secsdriver/_native.py", encoding="utf-8").read()
           cs = open("csharp/src/Gongmai.SecsDriver/NativeMethods.cs", encoding="utf-8").read()
-          java = open("java/src/main/java/com/jmuer/secs/SecsLibrary.java", encoding="utf-8").read()
+          java = open("java/src/main/java/com/jmuer/gongmai/secs/SecsLibrary.java", encoding="utf-8").read()
 
           for label, content in [("C++17", cpp), ("Python 3", py), ("C#", cs), ("Java 8+ (JNA)", java)]:
               missing = [s for s in expected if s not in content]

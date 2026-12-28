@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** Runtime license event codes matching {@code secs_license_event_t}. */
 public enum SecsLicenseEvent {

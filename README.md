@@ -175,7 +175,7 @@ with SecsDriver(
 <summary><b>Java 8 / 11 / 17 / 21+（JNA 直连现有动态库，Maven 工程）</b></summary>
 
 ```java
-import com.jmuer.secs.*;
+import com.jmuer.gongmai.secs.*;
 
 SecsInitOptions opts = SecsInitOptions.builder()
         .modelConfigPath("examples/equipment_model.yaml")

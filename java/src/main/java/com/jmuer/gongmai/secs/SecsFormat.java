@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** SEMI E5 SECS-II item format codes matching {@code secs_format_t}. */
 public enum SecsFormat {

@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 import com.sun.jna.Pointer;
 import com.sun.jna.ptr.DoubleByReference;

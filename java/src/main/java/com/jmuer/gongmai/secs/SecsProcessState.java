@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** GEM Processing state matching {@code secs_process_state_t}. */
 public enum SecsProcessState {

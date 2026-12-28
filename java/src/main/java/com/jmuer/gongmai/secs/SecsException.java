@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** Exception thrown when a native Gongmai SECS/GEM Driver C ABI call returns an error code. */
 public class SecsException extends RuntimeException {

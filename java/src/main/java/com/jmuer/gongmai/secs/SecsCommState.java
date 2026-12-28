@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** GEM Communication state matching {@code secs_comm_state_t}. */
 public enum SecsCommState {

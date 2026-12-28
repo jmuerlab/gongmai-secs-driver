@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /**
  * Unified callback configuration for {@link SecsDriver}.

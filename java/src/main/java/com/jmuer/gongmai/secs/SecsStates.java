@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** Immutable snapshot of GEM Comm, Control, and Processing states. */
 public final class SecsStates {

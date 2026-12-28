@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 import com.sun.jna.Native;
 import com.sun.jna.Platform;

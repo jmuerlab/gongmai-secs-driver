@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 import com.sun.jna.Callback;
 import com.sun.jna.Library;

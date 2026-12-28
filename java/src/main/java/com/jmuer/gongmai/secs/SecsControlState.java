@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** GEM Control state matching {@code secs_control_state_t}. */
 public enum SecsControlState {

@@ -1,4 +1,4 @@
-package com.jmuer.secs;
+package com.jmuer.gongmai.secs;
 
 /** Error codes matching {@code secs_error_code_t} in {@code secs_driver.h}. */
 public enum SecsErrorCode {

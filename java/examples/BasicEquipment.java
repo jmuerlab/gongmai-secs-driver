@@ -1,8 +1,8 @@
-import com.jmuer.secs.SecsCallbacks;
-import com.jmuer.secs.SecsDriver;
-import com.jmuer.secs.SecsInitOptions;
-import com.jmuer.secs.SecsItem;
-import com.jmuer.secs.SecsProcessState;
+import com.jmuer.gongmai.secs.SecsCallbacks;
+import com.jmuer.gongmai.secs.SecsDriver;
+import com.jmuer.gongmai.secs.SecsInitOptions;
+import com.jmuer.gongmai.secs.SecsItem;
+import com.jmuer.gongmai.secs.SecsProcessState;
 
 /**
  * Minimal runnable Java Equipment example (~25 lines of business logic).
